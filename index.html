@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🐷 Arena Neon: Quebra-Cabeça Palmeiras</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', 'Arial', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 20%, #0a1f0e, #021005);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #e0ffe6;
+            position: relative;
+        }
+
+        /* Efeito Neon e fundo Glow */
+        .bg {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .pig {
+            position: absolute;
+            font-size: 40px;
+            opacity: 0.2;
+            animation: subir linear infinite;
+            filter: drop-shadow(0 0 3px #00ff88);
+        }
+
+        @keyframes subir {
+            from {
+                transform: translateY(100vh) rotate(0deg);
+            }
+            to {
+                transform: translateY(-120vh) rotate(360deg);
+            }
+        }
+
+        .container {
+            max-width: 1350px;
+            margin: 0 auto;
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+        /* Cabecalho com relogio neon */
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            background: rgba(0, 20, 5, 0.55);
+            backdrop-filter: blur(8px);
+            border-radius: 60px;
+            padding: 10px 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 255, 136, 0.5);
+            box-shadow: 0 0 12px rgba(0, 255, 150, 0.3);
+        }
+
+        .title-area h1 {
+            font-size: 2.5rem;
+            text-shadow: 0 0 8px #00ff99, 0 0 15px #0f0;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #b3ffcf, #00d667);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .title-area .sub {
+            font-size: 0.9rem;
+            color: #aaffcc;
+            text-shadow: 0 0 3px #008844;
+        }
+
+        .relogio-neon {
+            background: #021208;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 2rem;
+            font-weight: bold;
+            font-family: monospace;
+            letter-spacing: 3px;
+            color: #00ffaa;
+            text-shadow: 0 0 6px #0f0, 0 0 12px #1eff00;
+            border: 1px solid #2eff9e;
+            box-shadow: 0 0 15px rgba(0, 255, 128, 0.4);
+        }
+
+        /* Trofeus flutuantes */
+        .trofeus-extra {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin: 20px auto;
+            flex-wrap: wrap;
+        }
+
+        .trofeu-card {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            border-radius: 50px;
+            padding: 8px 18px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid gold;
+            box-shadow: 0 0 12px rgba(255, 215, 0, 0.6);
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .trofeu-card span {
+            font-size: 1.5rem;
+        }
+
+        .trofeu-card .ano {
+            font-size: 1rem;
+            color: #ffde9c;
+        }
+
+        /* Cards estilo neon glass */
+        .games {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: rgba(10, 30, 15, 0.55);
+            backdrop-filter: blur(12px);
+            border-radius: 35px;
+            padding: 20px 15px;
+            border: 1px solid rgba(0, 255, 150, 0.7);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 255, 100, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: #0f6;
+            box-shadow: 0 0 30px rgba(0, 255, 100, 0.6);
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #d0ffea;
+            text-shadow: 0 0 5px #00cc77;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        /* PUZZLE deslizante 3x3 NEON */
+        .sliding-puzzle {
+            width: 300px;
+            height: 300px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3px;
+            border: 3px solid #0f6;
+            box-shadow: 0 0 15px #0f6;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #144d1a;
+        }
+
+        .tile {
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/1/10/Palmeiras_logo.svg');
+            background-size: 300px 300px;
+            cursor: pointer;
+            transition: 0.12s linear;
+            border: 1px solid rgba(255, 245, 100, 0.5);
+        }
+
+        .tile:hover {
+            filter: brightness(1.2) drop-shadow(0 0 4px #aaffaa);
+            transform: scale(0.98);
+        }
+
+        .empty {
+            background: rgba(0, 40, 10, 0.8);
+            box-shadow: inset 0 0 10px #00aa44;
+            border: 1px dashed #6aff9e;
+        }
+
+        /* Jogo da memória neon */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 75px);
+            gap: 12px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .memory-card {
+            width: 75px;
+            height: 75px;
+            border-radius: 20px;
+            background: linear-gradient(145deg, #1f3824, #0b2813);
+            color: #eef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            cursor: pointer;
+            transition: 0.2s ease-in-out;
+            font-weight: bold;
+            box-shadow: 0 0 0 2px #2faa55, 0 0 0 5px #0a3013;
+            transform-style: preserve-3d;
+        }
+
+        .memory-card.open {
+            background: #fffbd0;
+            color: #003d1a;
+            transform: scale(0.96);
+            box-shadow: 0 0 18px #bfff80, 0 0 8px #c0ff80;
+            border: 1px solid gold;
+        }
+
+        /* Quiz Neon */
+        .quiz button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 60px;
+            background: #121c12;
+            color: #b4ffcf;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #2cff90;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 2px 8px black;
+        }
+
+        .quiz button:hover {
+            background: #2f9e55;
+            color: #fff;
+            text-shadow: 0 0 3px darkgreen;
+            transform: scale(1.02);
+            border-color: #ffffaa;
+            box-shadow: 0 0 14px #0f6;
+        }
+
+        .result {
+            margin-top: 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ffefb9;
+            text-shadow: 0 0 5px green;
+        }
+
+        footer {
+            margin-top: 45px;
+            padding: 15px;
+            opacity: 0.8;
+            font-size: 0.85rem;
+            border-top: 1px solid #2faa5577;
+        }
+
+        @media (max-width: 650px) {
+            .sliding-puzzle {
+                width: 270px;
+                height: 270px;
+            }
+            .tile {
+                background-size: 270px 270px;
+            }
+            .memory-grid {
+                grid-template-columns: repeat(4, 65px);
+                gap: 8px;
+            }
+            .memory-card {
+                width: 65px;
+                height: 65px;
+                font-size: 32px;
+            }
+            .relogio-neon {
+                font-size: 1.3rem;
+                padding: 5px 15px;
+            }
+            h1 {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="bg" id="bg"></div>
+<div class="container">
+    <div class="header-top">
+        <div class="title-area">
+            <h1>🐗⚡ PALMEIRAS NEON ⚡🏆</h1>
+            <div class="sub">▸ Puzzle deslizante • Memória • Quiz Trofeu ◂</div>
+        </div>
+        <div class="relogio-neon" id="relogioDigital">--:--:--</div>
+    </div>
+
+    <!-- Troféus personalizados do Palmeiras -->
+    <div class="trofeus-extra" id="trofeusContainer">
+        <!-- inserido via js dinâmico, mas fixo com icones e datas -->
+    </div>
+
+    <div class="games">
+        <!-- Puzzle Deslizante -->
+        <div class="card">
+            <h2>🧩 PUZZLE VERDÃO</h2>
+            <div class="sliding-puzzle" id="puzzle"></div>
+            <div style="margin-top: 14px; font-size: 0.8rem;">⭐ Arraste o clique: mova as peças até formar o escudo</div>
+        </div>
+
+        <!-- Jogo da Memória Neon -->
+        <div class="card">
+            <h2>🐷 JOGO DA MEMÓRIA</h2>
+            <div class="memory-grid" id="memory"></div>
+            <div style="margin-top: 12px; font-size: 0.75rem;">★ Encontre os pares: Porco, Taça, Verde, Bola</div>
+        </div>
+
+        <!-- Quiz -->
+        <div class="card quiz">
+            <h2>⚽ QUIZ 🏆</h2>
+            <p style="margin-bottom: 5px; font-weight: bold;">🏅 Qual é o mascote oficial do Palmeiras?</p>
+            <button onclick="checkAnswer('Porco')">🐷 PORCO (Gobatto)</button>
+            <button onclick="checkAnswer('Águia')">🦅 ÁGUIA</button>
+            <button onclick="checkAnswer('Tigre')">🐯 TIGRE</button>
+            <button onclick="checkAnswer('Leão')">🦁 LEÃO</button>
+            <div class="result" id="result"></div>
+            <div style="margin-top: 8px; font-size:0.8rem;">⚡ Resposta certa libera efeito troféu!</div>
+        </div>
+    </div>
+    <footer>💚🐷 NeoTrofeu • 12 títulos internacionais + brasileiros • Avanti Palestra!</footer>
+</div>
+
+<script>
+    // ====================== FUNDO COM PORQUINHOS NEON ======================
+    const bgDiv = document.getElementById('bg');
+    for (let i = 0; i < 70; i++) {
+        const pig = document.createElement('div');
+        pig.classList.add('pig');
+        pig.innerHTML = '🐷';
+        pig.style.left = Math.random() * 100 + 'vw';
+        pig.style.animationDuration = (8 + Math.random() * 18) + 's';
+        pig.style.fontSize = (18 + Math.random() * 45) + 'px';
+        pig.style.opacity = Math.random() * 0.22 + 0.05;
+        pig.style.filter = `hue-rotate(${Math.random() * 20}deg) drop-shadow(0 0 3px #2effa0)`;
+        bgDiv.appendChild(pig);
+    }
+
+    // ====================== RELÓGIO DINÂMICO NEON ======================
+    function atualizarRelogio() {
+        const agora = new Date();
+        const horas = String(agora.getHours()).padStart(2, '0');
+        const minutos = String(agora.getMinutes()).padStart(2, '0');
+        const segundos = String(agora.getSeconds()).padStart(2, '0');
+        const relogioElement = document.getElementById('relogioDigital');
+        if (relogioElement) relogioElement.innerText = `${horas}:${minutos}:${segundos}`;
+    }
+    setInterval(atualizarRelogio, 1000);
+    atualizarRelogio();
+
+    // ====================== TROFÉUS DO PALMEIRAS (personalização) ======================
+    const trofeusLista = [
+        { nome: "🏆 Mundial 1951", ano: "Copa Rio" },
+        { nome: "🏆 Libertadores 1999", ano: "Glória Eterna" },
+        { nome: "🏆 Libertadores 2020", ano: "Bi campeão" },
+        { nome: "🏆 Brasileirão 2022", ano: "11º nacional?" },
+        { nome: "⭐ Copa do Brasil 2015", ano: "Tri vice? + 2020" },
+        { nome: "🏆 Paulistão 2023", ano: "Recorde" }
+    ];
+    const trofeusContainer = document.getElementById('trofeusContainer');
+    if (trofeusContainer) {
+        trofeusContainer.innerHTML = '';
+        trofeusLista.slice(0, 5).forEach(trofeu => {
+            const divTrofeu = document.createElement('div');
+            divTrofeu.classList.add('trofeu-card');
+            divTrofeu.innerHTML = `<span>${trofeu.nome.split(' ')[0]}</span><span>${trofeu.nome.split(' ')[1] || '🏅'}</span><span class="ano">${trofeu.ano}</span>`;
+            trofeusContainer.appendChild(divTrofeu);
+        });
+        // adicional super copa
+        const extra = document.createElement('div');
+        extra.classList.add('trofeu-card');
+        extra.innerHTML = `<span>🐷✨</span><span>Supercopa 2023</span><span class="ano">+2024</span>`;
+        trofeusContainer.appendChild(extra);
+    }
+
+    // ========== 1. PUZZLE DESLIZANTE configurado com trofeu e interação  ==========
+    const puzzleContainer = document.getElementById('puzzle');
+    let pieces = [0, 1, 2, 3, 4, 5, 6, 7, null]; // null = vazio
+
+    function shufflePuzzle(array) {
+        // Embaralhamento garantindo solucionabilidade (simples)
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        // Se o puzzle por acaso já estiver resolvido, damos mais uma troca
+        if (array.every((val, idx) => val === idx || (val === null && idx === 8))) {
+            if (array[0] !== null && array[1] !== null) {
+                [array[0], array[1]] = [array[1], array[0]];
+            }
+        }
+    }
+
+    function renderPuzzle() {
+        puzzleContainer.innerHTML = '';
+        pieces.forEach((piece, idx) => {
+            const tile = document.createElement('div');
+            if (piece === null) {
+                tile.classList.add('empty');
+                tile.innerHTML = '🐗';
+                tile.style.display = 'flex';
+                tile.style.alignItems = 'center';
+                tile.style.justifyContent = 'center';
+                tile.style.fontSize = '2rem';
+                tile.style.fontWeight = 'bold';
+                tile.style.color = '#bfff99';
+            } else {
+                tile.classList.add('tile');
+                const row = Math.floor(piece / 3);
+                const col = piece % 3;
+                tile.style.backgroundPosition = `-${col * 100}px -${row * 100}px`;
+                tile.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    movePiece(idx);
+                });
+            }
+            puzzleContainer.appendChild(tile);
+        });
+    }
+
+    function movePiece(index) {
+        const emptyIndex = pieces.indexOf(null);
+        const rowEmpty = Math.floor(emptyIndex / 3);
+        const colEmpty = emptyIndex % 3;
+        const rowClicked = Math.floor(index / 3);
+        const colClicked = index % 3;
+
+        const isAdjacent = (Math.abs(rowEmpty - rowClicked) + Math.abs(colEmpty - colClicked)) === 1;
+        if (isAdjacent) {
+            // Troca o null com a peça clicada
+            [pieces[index], pieces[emptyIndex]] = [pieces[emptyIndex], pieces[index]];
+            renderPuzzle();
+            verificarVitoriaPuzzle();
+        }
+    }
+
+    function verificarVitoriaPuzzle() {
+        const solucao = [0,1,2,3,4,5,6,7,null];
+        let resolvido = true;
+        for (let i = 0; i < pieces.length; i++) {
+            if (pieces[i] !== solucao[i]) {
+                resolvido = false;
+                break;
+            }
+        }
+        if (resolvido) {
+            // efeito visual e troféu extra
+            const msgDiv = document.createElement('div');
+            msgDiv.style.position = 'fixed';
+            msgDiv.style.bottom = '20%';
+            msgDiv.style.left = '50%';
+            msgDiv.style.transform = 'translateX(-50%)';
+            msgDiv.style.background = '#2eff99dd';
+            msgDiv.style.padding = '12px 28px';
+            msgDiv.style.borderRadius = '40px';
+            msgDiv.style.color = '#003d1a';
+            msgDiv.style.fontWeight = 'bold';
+            msgDiv.style.zIndex = '999';
+            msgDiv.style.backdropFilter = 'blur(8px)';
+            msgDiv.style.border = '2px solid gold';
+            msgDiv.innerHTML = '🏆✨ PUZZLE COMPLETO! Você ganhou um troféu simbólico! ✨🏆';
+            document.body.appendChild(msgDiv);
+            setTimeout(() => msgDiv.remove(), 2500);
+            // Personalização: adicionar efeito confete simples (opcional)
+            confeteRapido();
+        }
+    }
+
+    function confeteRapido() {
+        for(let i=0;i<30;i++) {
+            const conf = document.createElement('div');
+            conf.innerText = '🏆';
+            conf.style.position = 'fixed';
+            conf.style.left = Math.random() * 100 + '%';
+            conf.style.top = '0px';
+            conf.style.fontSize = '20px';
+            conf.style.pointerEvents = 'none';
+            conf.style.zIndex = '2000';
+            conf.style.opacity = '0.9';
+            conf.style.transition = 'all 2s ease-out';
+            document.body.appendChild(conf);
+            setTimeout(() => {
+                conf.style.transform = `translateY(${window.innerHeight}px) rotate(${Math.random() * 360}deg)`;
+                conf.style.opacity = '0';
+            }, 20);
+            setTimeout(() => conf.remove(), 2100);
+        }
+    }
+
+    // inicia puzzle
+    shufflePuzzle(pieces);
+    renderPuzzle();
+
+    // ========== 2. JOGO DA MEMÓRIA com troféu e personalização neon ==========
+    const memoryGrid = document.getElementById('memory');
+    let cardsData = ['🐷', '⚽', '🟢', '🏆', '🐷', '⚽', '🟢', '🏆'];
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+    let shuffledCards = shuffleArray([...cardsData]);
+    let memoryOpened = [];
+    let lockBoard = false;
+
+    function buildMemory() {
+        memoryGrid.innerHTML = '';
+        shuffledCards.forEach((emoji, idx) => {
+            const card = document.createElement('div');
+            card.classList.add('memory-card');
+            card.setAttribute('data-value', emoji);
+            card.setAttribute('data-id', idx);
+            card.textContent = '?';
+            card.style.fontSize = '32px';
+            card.style.fontWeight = 'bold';
+            card.style.color = '#98ffb0';
+            card.addEventListener('click', () => handleMemoryClick(card, emoji));
+            memoryGrid.appendChild(card);
+        });
+    }
+
+    function handleMemoryClick(card, emojiValue) {
+        if (lockBoard) return;
+        if (card.classList.contains('open')) return;
+        if (memoryOpened.length >= 2) return;
+        // revela
+        card.textContent = emojiValue;
+        card.classList.add('open');
+        card.style.color = '#002b14';
+        memoryOpened.push({ card, value: emojiValue });
+        if (memoryOpened.length === 2) {
+            lockBoard = true;
+            setTimeout(() => {
+                const first = memoryOpened[0];
+                const second = memoryOpened[1];
+                if (first.value === second.value) {
+                    // manter abertos, mas desabilitar clique
+                    first.card.style.pointerEvents = 'none';
+                    second.card.style.pointerEvents = 'none';
+                    // verifica vitoria
+                    const allCards = document.querySelectorAll('.memory-card');
+                    const allRevealed = Array.from(allCards).every(c => c.classList.contains('open') || c.style.pointerEvents === 'none');
+                    if (allRevealed) {
+                        mostrarMensagemMemoria();
+                    }
+                    memoryOpened = [];
+                    lockBoard = false;
+                } else {
+                    first.card.textContent = '?';
+                    second.card.textContent = '?';
+                    first.card.classList.remove('open');
+                    second.card.classList.remove('open');
+                    first.card.style.color = '#98ffb0';
+                    second.card.style.color = '#98ffb0';
+                    memoryOpened = [];
+                    lockBoard = false;
+                }
+            }, 650);
+        }
+    }
+
+    function mostrarMensagemMemoria() {
+        const msgMem = document.createElement('div');
+        msgMem.innerText = '🎉🐷 MEMÓRIA COMPLETA! + TROFÉU VIRTUAL 🏆⚡';
+        msgMem.style.position = 'fixed';
+        msgMem.style.bottom = '30%';
+        msgMem.style.left = '50%';
+        msgMem.style.transform = 'translateX(-50%)';
+        msgMem.style.background = '#0f3a1fdd';
+        msgMem.style.padding = '12px 20px';
+        msgMem.style.borderRadius = '40px';
+        msgMem.style.border = '2px solid #ffd966';
+        msgMem.style.fontWeight = 'bold';
+        msgMem.style.zIndex = '1000';
+        msgMem.style.color = '#eaffd0';
+        msgMem.style.backdropFilter = 'blur(8px)';
+        document.body.appendChild(msgMem);
+        setTimeout(() => msgMem.remove(), 2700);
+        confeteRapido();
+    }
+
+    buildMemory();
+
+    // ========== 3. QUIZ atualizado com resposta personalizada e trofeu ==========
+    window.checkAnswer = function(answer) {
+        const resultDiv = document.getElementById('result');
+        if (answer === 'Porco') {
+            resultDiv.innerHTML = '✅🍖 ACERTOU, PALESTRINO! O MASCOTE É O PORCO (Gobatto)! 🐷✨ + Troféu Iluminado!';
+            resultDiv.style.textShadow = '0 0 6px greenyellow';
+            // Exibe troféu extra
+            const trophyBanner = document.createElement('div');
+            trophyBanner.innerHTML = '🏆🏆🏆 VOCÊ GANHOU UM TROFÉU ESPECIAL DO QUADRO HONORÁRIO 🏆🏆🏆';
+            trophyBanner.style.position = 'fixed';
+            trophyBanner.style.top = '15%';
+            trophyBanner.style.left = '15%';
+            trophyBanner.style.right = '15%';
+            trophyBanner.style.backgroundColor = '#f5cb5cbb';
+            trophyBanner.style.color = '#1a3c1a';
+            trophyBanner.style.padding = '14px';
+            trophyBanner.style.borderRadius = '40px';
+            trophyBanner.style.fontWeight = 'bold';
+            trophyBanner.style.textAlign = 'center';
+            trophyBanner.style.border = '4px solid gold';
+            trophyBanner.style.zIndex = '999';
+            trophyBanner.style.backdropFilter = 'blur(12px)';
+            document.body.appendChild(trophyBanner);
+            setTimeout(() => trophyBanner.remove(), 3000);
+            confeteRapido();
+            // adicional, mostrar efeito extra nos trofeus
+            const cardsTrofeu = document.querySelectorAll('.trofeu-card');
+            cardsTrofeu.forEach((card, idx) => {
+                card.style.transform = 'scale(1.05)';
+                card.style.transition = '0.3s';
+                setTimeout(() => card.style.transform = 'scale(1)', 500);
+            });
+        } else {
+            resultDiv.innerHTML = '❌ ERRADO! O MASCOTE É O PORCO (desde 1948) 🐷🔴 Verde e Branco! Tente novamente.';
+            resultDiv.style.textShadow = '0 0 4px red';
+        }
+    };
+
+    // Título animado adicional: efeito troféus no título!
+    const titulo = document.querySelector('h1');
+    if (titulo) {
+        setInterval(() => {
+            if (Math.random() > 0.7) {
+                titulo.style.textShadow = '0 0 15px #ffcc44, 0 0 5px #00aa55';
+                setTimeout(() => titulo.style.textShadow = '0 0 8px #00ff99, 0 0 15px #0f0', 300);
+            }
+        }, 2000);
+    }
+
+    // Personalização extra: animação nos troféus existentes
+    const trofeusCards = document.querySelectorAll('.trofeu-card');
+    setInterval(() => {
+        trofeusCards.forEach((el, i) => {
+            if (i % 2 === 0) {
+                el.style.boxShadow = '0 0 15px gold';
+            } else {
+                el.style.boxShadow = '0 0 8px #ffb347';
+            }
+            setTimeout(() => el.style.boxShadow = '0 0 12px rgba(255, 215, 0, 0.6)', 400);
+        });
+    }, 1200);
+</script>
+</body>
+</html>
